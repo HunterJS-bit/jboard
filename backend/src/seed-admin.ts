@@ -5,9 +5,9 @@ import { db, pool } from './db';
 import { adminUsers } from './db/schema';
 
 async function main() {
-  const email = (process.env.ADMIN_EMAIL || 'admin@example.com').toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || 'changeme123';
-  const name = process.env.ADMIN_NAME || 'Admin';
+  const email = (process.env.ADMIN_EMAIL).toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  const name = process.env.ADMIN_NAME;
 
   const passwordHash = await bcrypt.hash(password, 10);
   const [existing] = await db.select().from(adminUsers).where(eq(adminUsers.email, email)).limit(1);
