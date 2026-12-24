@@ -36,7 +36,9 @@ export type Job = {
   publishedAt?: string | null;
   expiresAt?: string | null;
   createdAt: string;
-  company: Pick<Company, 'id' | 'name' | 'slug' | 'logoUrl' | 'websiteUrl' | 'isVerified'>;
+  company: Pick<Company, 'id' | 'name' | 'slug' | 'logoUrl' | 'websiteUrl' | 'isVerified'> & {
+    contactEmail?: string | null;
+  };
 };
 
 export type JobsResponse = {

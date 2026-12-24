@@ -170,7 +170,9 @@ export default async function JobDetailPage({ params }: Props) {
             {job.company.websiteUrl && (
               <p style={{ margin: '0 0 8px' }}><a href={job.company.websiteUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--primary)', fontWeight: 700 }}>Visit website →</a></p>
             )}
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>Contact: {job.company.contactEmail}</p>
+            {job.company.contactEmail && (
+              <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>Contact: {job.company.contactEmail}</p>
+            )}
           </div>
         </aside>
       </div>

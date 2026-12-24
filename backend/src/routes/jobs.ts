@@ -209,7 +209,7 @@ jobsRouter.post('/', requireAdmin, async (req, res) => {
 });
 
 jobsRouter.put('/:id', requireAdmin, async (req, res) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   const parsed = jobInputSchema.partial().safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: 'Invalid payload', details: parsed.error.flatten() });
@@ -241,7 +241,7 @@ jobsRouter.put('/:id', requireAdmin, async (req, res) => {
 });
 
 jobsRouter.delete('/:id', requireAdmin, async (req, res) => {
-  const { id } = req.params;
+  const id = String(req.params.id);
   const [deleted] = await db.delete(jobs).where(eq(jobs.id, id)).returning({ id: jobs.id });
   if (!deleted) return res.status(404).json({ error: 'Job not found' });
   return res.json({ ok: true });
