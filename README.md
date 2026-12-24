@@ -1,40 +1,10 @@
 # Job Board
 
-Job board project inspired by the Jobtex home-4 layout, built with:
+Job board project built with:
 - **Frontend:** Next.js (App Router) in `client/`
 - **Backend:** Node.js + Express + TypeScript in `backend/`
 - **Database:** PostgreSQL + Drizzle ORM
 
-## Project structure
-
-```text
-.
-├── .github/workflows/      # Deploy pipelines (GHCR + Dokploy)
-├── backend/                # API server (Express + Drizzle)
-│   ├── drizzle/            # SQL migrations
-│   ├── src/db/             # Drizzle schema + DB client
-│   ├── src/routes/         # API routes (auth, jobs, companies, admin)
-│   ├── src/middleware/     # Auth/error middleware
-│   └── src/utils/          # Helpers
-└── client/                 # Next.js frontend
-    └── src/app/            # Pages (home, jobs, job detail, admin)
-```
-
-## Pages
-
-- `/` — Homepage (hero search, featured jobs, categories, locations)
-- `/jobs` — Jobs listing with filters (`q`, `location`, `roleCategory`, `contractType`, `seniority`, `timezoneRegion`, `tag`, etc.)
-- `/jobs/[slug]` — Single job detail page
-- `/admin/login` — Admin login
-- `/admin/jobs/new` — Protected admin page for creating job postings
-- `/admin/jobs` — Protected admin jobs list
-
-## Database
-
-Core tables (see `backend/drizzle/0000_init.sql` and `backend/src/db/schema.ts`):
-- `companies`
-- `jobs` (includes the requested fields: role category, contract type, seniority, timezone region, travel, salary/rate, AWS services, tech stack, status/tier, etc.)
-- `admin_users` (for simple admin login)
 
 ## Local setup
 
