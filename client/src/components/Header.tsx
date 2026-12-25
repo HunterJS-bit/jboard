@@ -21,8 +21,8 @@ export function Header() {
         <nav className={`nav ${open ? 'open' : ''}`}>
           <Link href="/" onClick={() => setOpen(false)}>Home</Link>
           <Link href="/jobs" onClick={() => setOpen(false)}>Find Jobs</Link>
-          <Link href="/jobs?roleCategory=node_backend" onClick={() => setOpen(false)}>Node.js</Link>
-          <Link href="/jobs?roleCategory=aws_cloud" onClick={() => setOpen(false)}>AWS Cloud</Link>
+          <Link href="/blog" onClick={() => setOpen(false)}>Blog</Link>
+          <Link href="/about" onClick={() => setOpen(false)}>About</Link>
           <Link href="/admin/jobs" onClick={() => setOpen(false)}>Admin</Link>
         </nav>
 

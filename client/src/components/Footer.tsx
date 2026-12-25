@@ -33,17 +33,18 @@ export function Footer() {
           <ul>
             <li><Link href="/admin/jobs/new">Post a Job</Link></li>
             <li><Link href="/admin/jobs">Manage Jobs</Link></li>
+            <li><Link href="/admin/blog">Manage Blog</Link></li>
             <li><Link href="/admin/login">Admin Login</Link></li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h4>Categories</h4>
+          <h4>Company</h4>
           <ul>
-            <li><Link href="/jobs?roleCategory=fde">FDE</Link></li>
-            <li><Link href="/jobs?roleCategory=node_backend">Node.js Backend</Link></li>
-            <li><Link href="/jobs?roleCategory=aws_cloud">AWS Cloud</Link></li>
-            <li><Link href="/jobs?roleCategory=solutions_arch">Solutions Architect</Link></li>
+            <li><Link href="/about">About Us</Link></li>
+            <li><Link href="/blog">Blog</Link></li>
+            <li><Link href="/terms">Terms &amp; Conditions</Link></li>
+            <li><Link href="/jobs">Browse Jobs</Link></li>
           </ul>
         </div>
       </div>
@@ -51,9 +52,9 @@ export function Footer() {
       <div className="container footer-bottom">
         <div>© {new Date().getFullYear()} Jobtex. All rights reserved.</div>
         <div className="footer-bottom-links">
-          <span>Terms</span>
-          <span>Privacy</span>
-          <span>Cookies</span>
+          <Link href="/terms">Terms</Link>
+          <Link href="/about">About</Link>
+          <Link href="/blog">Blog</Link>
         </div>
       </div>
     </footer>
