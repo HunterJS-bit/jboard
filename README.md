@@ -6,52 +6,56 @@ Job board project built with:
 - **Database:** PostgreSQL + Drizzle ORM
 
 
-## Local setup
+## Local development (recommended)
 
-### 1) Start Postgres
+From the project root:
 
 ```bash
-cd backend
-docker compose up -d
+make setup   # one-time: install deps, create .env files, start Postgres, push schema, seed admin
+make dev     # starts Postgres + API (:4001) + Next.js (:3000) together
 ```
 
-### 2) Configure backend env
+`make dev` auto-installs missing dependencies, creates `.env` files from examples, starts Postgres if Docker is available, syncs the schema, and runs both servers with a single Ctrl+C stopping both cleanly.
+Edit `backend/.env` to set your `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` before first login (then run `make seed-admin` if you change them).
+
+Run `make help` for all commands:
+
+| Command | Description |
+| --- | --- |
+| `make dev` | Start DB, backend and frontend together |
+| `make dev-backend` / `make dev-client` | Start only one app |
+| `make stop` | Stop processes started by `make dev` |
+| `make setup` | One-time full setup |
+| `make install` | Install both apps' dependencies |
+| `make db-up` / `make db-down` | Start/stop Postgres container |
+| `make db-push` / `make db-migrate` | Sync schema / apply SQL migration |
+| `make seed-admin` | Create/update admin user |
+| `make build` | Build backend + frontend |
+| `make clean` | Remove dependencies and build output |
+
+### Manual setup (alternative)
 
 ```bash
 cd backend
 cp .env.example .env
-```
-
-Update `.env` as needed (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`).
-
-### 3) Install & run backend
-
-```bash
-cd backend
+docker compose up -d
 npm install
-npm run db:push      # or apply drizzle/0000_init.sql manually
-npm run seed:admin   # creates/updates admin user from .env
+npm run db:push
+npm run seed:admin
 npm run dev
-```
 
-API runs on `http://localhost:4001`.
-
-### 4) Configure & run frontend
-
-```bash
+# in another terminal
 cd client
 cp .env.example .env.local
 npm install
 npm run dev
 ```
 
-Frontend runs on `http://localhost:3000`.
-
 ## Admin login
 
 - Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`
-- Run `npm run seed:admin` in `backend/`
-- Sign in at `/admin/login`
+- Run `make seed-admin`
+- Sign in at `http://localhost:3000/admin/login`
 
 ## GitHub pipelines
 
