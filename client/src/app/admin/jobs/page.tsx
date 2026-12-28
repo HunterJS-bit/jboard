@@ -60,8 +60,9 @@ export default function AdminJobsPage() {
               <h1>Job postings</h1>
               <p>Manage all jobs (including drafts).</p>
             </div>
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link href="/admin/jobs/new" className="btn btn-primary btn-sm">New job</Link>
+              <Link href="/admin/blog" className="btn btn-ghost btn-sm">Blog</Link>
               <button className="btn btn-ghost btn-sm" onClick={() => { clearToken(); router.push('/admin/login'); }}>Sign out</button>
             </div>
           </div>
