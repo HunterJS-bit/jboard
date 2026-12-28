@@ -95,8 +95,32 @@ export const adminUsers = pgTable('admin_users', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const blogPosts = pgTable(
+  'blog_posts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    title: varchar('title', { length: 180 }).notNull(),
+    slug: varchar('slug', { length: 200 }).notNull().unique(),
+    excerpt: text('excerpt'),
+    contentMd: text('content_md').notNull(),
+    coverImageUrl: text('cover_image_url'),
+    category: varchar('category', { length: 80 }).default('General').notNull(),
+    authorName: varchar('author_name', { length: 120 }).default('Admin').notNull(),
+    status: varchar('status', { length: 20 }).default('draft').notNull(), // 'draft', 'published'
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('blog_posts_status_published_idx').on(table.status, table.publishedAt),
+    index('blog_posts_slug_idx').on(table.slug),
+  ],
+);
+
 export type Company = typeof companies.$inferSelect;
 export type NewCompany = typeof companies.$inferInsert;
 export type Job = typeof jobs.$inferSelect;
 export type NewJob = typeof jobs.$inferInsert;
 export type AdminUser = typeof adminUsers.$inferSelect;
+export type BlogPost = typeof blogPosts.$inferSelect;
+export type NewBlogPost = typeof blogPosts.$inferInsert;

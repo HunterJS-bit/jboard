@@ -10,6 +10,7 @@ import { authRouter } from './routes/auth';
 import { jobsRouter } from './routes/jobs';
 import { companiesRouter } from './routes/companies';
 import { adminRouter } from './routes/admin';
+import { blogRouter } from './routes/blog';
 
 const app = express();
 const port = Number(process.env.PORT || 4001);
@@ -33,6 +34,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/jobs', jobsRouter);
 app.use('/api/companies', companiesRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/blog', blogRouter);
 
 app.use(errorHandler);
 
