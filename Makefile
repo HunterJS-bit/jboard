@@ -29,9 +29,11 @@ db-down: ## Stop PostgreSQL container
 db-push: ## Push Drizzle schema to database
 	npm --prefix $(BACKEND_DIR) run db:push
 
-db-migrate: ## Apply SQL migration in backend/drizzle
-	@echo "Applying backend/drizzle/0000_init.sql..."
-	$(COMPOSE) exec -T postgres psql -U postgres -d job_board -f /dev/stdin < $(BACKEND_DIR)/drizzle/0000_init.sql
+db-migrate: ## Apply SQL migrations in backend/drizzle (in order)
+	@for f in $(BACKEND_DIR)/drizzle/*.sql; do \
+		echo "Applying $$f..."; \
+		$(COMPOSE) exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d job_board -f /dev/stdin < "$$f"; \
+	done
 
 seed-admin: ## Create/update admin user from backend/.env
 	npm --prefix $(BACKEND_DIR) run seed:admin
