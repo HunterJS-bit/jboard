@@ -45,3 +45,24 @@ export type JobsResponse = {
   data: Job[];
   meta: { page: number; limit: number; total: number; totalPages: number };
 };
+
+export type BlogPost = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  contentMd: string;
+  coverImageUrl?: string | null;
+  category: string;
+  authorName: string;
+  status: 'draft' | 'published';
+  publishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type BlogResponse = {
+  data: BlogPost[];
+  meta: { page: number; limit: number; total: number; totalPages: number };
+};
+

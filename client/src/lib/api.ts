@@ -1,4 +1,4 @@
-import { JobsResponse, Job, Company } from './types';
+import { JobsResponse, Job, Company, BlogResponse, BlogPost } from './types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:4001';
 
@@ -30,6 +30,20 @@ export async function fetchJob(slug: string): Promise<Job | null> {
 export async function fetchCompanies(q?: string): Promise<Company[]> {
   const res = await fetch(`${API_BASE}/api/companies${buildQuery({ q })}`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Failed to fetch companies');
+  const json = await res.json();
+  return json.data;
+}
+
+export async function fetchBlogPosts(params: ListParams = {}): Promise<BlogResponse> {
+  const res = await fetch(`${API_BASE}/api/blog${buildQuery(params)}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Failed to fetch blog posts');
+  return res.json();
+}
+
+export async function fetchBlogPost(slug: string): Promise<BlogPost | null> {
+  const res = await fetch(`${API_BASE}/api/blog/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('Failed to fetch blog post');
   const json = await res.json();
   return json.data;
 }
