@@ -95,6 +95,25 @@ export const adminUsers = pgTable('admin_users', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const applications = pgTable(
+  'applications',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    jobId: uuid('job_id').notNull().references(() => jobs.id, { onDelete: 'cascade' }),
+    name: varchar('name', { length: 120 }).notNull(),
+    email: varchar('email', { length: 255 }).notNull(),
+    resumeUrl: text('resume_url'),
+    coverNote: text('cover_note'),
+    status: varchar('status', { length: 30 }).default('new').notNull(), // 'new', 'reviewed', 'shortlisted', 'rejected'
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('applications_job_idx').on(table.jobId),
+    index('applications_status_idx').on(table.status),
+    index('applications_created_idx').on(table.createdAt),
+  ],
+);
+
 export const blogPosts = pgTable(
   'blog_posts',
   {
@@ -124,3 +143,6 @@ export type NewJob = typeof jobs.$inferInsert;
 export type AdminUser = typeof adminUsers.$inferSelect;
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type NewBlogPost = typeof blogPosts.$inferInsert;
+
+export type Application = typeof applications.$inferSelect;
+export type NewApplication = typeof applications.$inferInsert;
