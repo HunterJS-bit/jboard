@@ -28,7 +28,7 @@ export function Header() {
 
         <div className="header-actions">
           <Link href="/admin/login" className="btn btn-ghost btn-sm">Sign in</Link>
-          <Link href="/admin/jobs/new" className="btn btn-primary btn-sm">Post a Job</Link>
+          <Link href="/post-job" className="btn btn-primary btn-sm">Post a Job</Link>
         </div>
       </div>
     </header>

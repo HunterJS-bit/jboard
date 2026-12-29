@@ -31,9 +31,9 @@ export function Footer() {
         <div className="footer-col">
           <h4>For Employers</h4>
           <ul>
-            <li><Link href="/admin/jobs/new">Post a Job</Link></li>
+            <li><Link href="/post-job">Post a Job</Link></li>
             <li><Link href="/admin/jobs">Manage Jobs</Link></li>
-            <li><Link href="/admin/blog">Manage Blog</Link></li>
+            <li><Link href="/admin/applications">Applications</Link></li>
             <li><Link href="/admin/login">Admin Login</Link></li>
           </ul>
         </div>
