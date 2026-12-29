@@ -51,14 +51,64 @@ npm install
 npm run dev
 ```
 
+## Pages
+
+**Public**
+- `/` — Homepage (hero search, featured jobs, categories, locations)
+- `/jobs` — Jobs listing with filters (`q`, `location`, `roleCategory`, `contractType`, `seniority`, `timezoneRegion`, `tag`, etc.)
+- `/jobs/[slug]` — Job detail with sanitized Markdown description, apply form/modal, similar jobs, and company/category links
+- `/companies/[slug]` — Company profile and open positions
+- `/categories/[slug]` — Category landing page with open positions
+- `/post-job` — Public employer job submission (creates a `pending` listing for admin moderation)
+- `/about` — About Us
+- `/terms` — Terms & Conditions
+- `/blog` and `/blog/[slug]` — Blog listing and post detail
+- Custom `404` (`client/src/app/not-found.tsx`)
+
+**Admin**
+- `/admin/login` — Admin login
+- `/admin/jobs` — All jobs with approve/unpublish/delete actions (including pending employer submissions)
+- `/admin/jobs/new` — Create a job posting
+- `/admin/applications` — Review applicants and update application status
+- `/admin/blog` and `/admin/blog/new` — Manage blog posts
+
 ## Admin login
 
 - Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`
 - Run `make seed-admin`
 - Sign in at `http://localhost:3000/admin/login`
 
-## GitHub pipelines
+## Database
 
+Schema source of truth: `backend/src/db/schema.ts` (SQL migrations in `backend/drizzle/`).
+Tables:
+- `companies` — employer profiles (name, slug, website, contact email, logo, verification)
+- `jobs` — job listings with niche categorization, compensation, AWS services, tech stack, status, tier, and rich `description_md`
+- `applications` — candidate applications (`job_id`, `name`, `email`, `resume_url`, `cover_note`, `status`, `created_at`)
+- `blog_posts` — blog content with Markdown body, category, cover image, and publish status
+- `admin_users` — admin login accounts
+
+Run `make db-push` after pulling schema changes.
+
+## API overview
+
+- `GET /api/jobs`, `GET /api/jobs/:slug`, `GET /api/jobs/meta/categories`, `POST /api/jobs/submit` (public moderation submission)
+- `GET /api/companies`, `GET /api/companies/:slug`, `GET /api/companies/:slug/jobs`
+- `POST /api/applications` (public apply form), `PATCH /api/applications/:id/status` (admin)
+- `GET /api/blog`, `GET /api/blog/:slug`, `POST/PUT/DELETE /api/blog` (admin)
+- `GET /api/admin/jobs`, `PATCH /api/jobs/:id/status` (admin), `GET /api/admin/applications`, `GET /api/admin/blog`, `GET /api/admin/stats`
+- `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/health`
+
+## Quality checks / CI
+
+```bash
+npm --prefix backend run typecheck && npm --prefix backend test
+npm --prefix client run lint -- --max-warnings=0
+npm --prefix client run typecheck && npm --prefix client test
+make build
+```
+
+- `.github/workflows/ci.yml` — PR/push quality gates: lint, typecheck, build, and tests for both backend and client
 - `.github/workflows/deploy-server.yml` — builds backend image and deploys via Dokploy
 - `.github/workflows/deploy-frontend.yml` — builds Next.js image and deploys via Dokploy
 
