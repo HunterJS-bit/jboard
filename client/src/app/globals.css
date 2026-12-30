@@ -384,3 +384,27 @@ th { color: #555; font-weight: 700; font-size: 13px; text-transform: uppercase; 
   .terms-card, .post-article { padding: 22px; }
   .notfound-code { font-size: 84px; }
 }
+
+/* Modal / apply */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(18,18,18,0.45); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 100; }
+.modal { width: 100%; max-width: 680px; background: #fff; border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow-hover); padding: 28px; max-height: calc(100vh - 48px); overflow: auto; }
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.modal-close { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 24px; line-height: 1; color: #666; }
+.modal-close:hover { color: var(--ink); border-color: #ccc; }
+.stack { display: grid; gap: 16px; }
+
+/* Company landing */
+.company-hero { display: flex; gap: 24px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 28px; margin-bottom: 32px; box-shadow: var(--shadow); flex-wrap: wrap; }
+.company-hero-logo { width: 84px; height: 84px; border-radius: 18px; background: #f3f5f7; border: 1px solid #eef0f2; display: grid; place-items: center; overflow: hidden; color: var(--primary); font-weight: 800; font-size: 28px; flex: 0 0 auto; }
+.company-hero-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Status pills */
+.status { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #f3f6f5; color: #555; text-transform: capitalize; }
+.status-published { background: #eaf7f3; color: #0e7a5b; }
+.status-draft { background: #f3f4f6; color: #555; }
+.status-pending { background: #fff6db; color: #a06800; }
+.status-expired, .status-archived, .status-rejected { background: #fdebec; color: #b33a3a; }
+.status-new { background: #e8f1ff; color: #2f5ea8; }
+.status-reviewed { background: #f3f4f6; color: #555; }
+.status-shortlisted { background: #eaf7f3; color: #0e7a5b; }
+.table-wrap { overflow-x: auto; }
