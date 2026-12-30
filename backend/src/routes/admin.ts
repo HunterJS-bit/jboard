@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { db } from '../db';
-import { blogPosts, companies, jobs } from '../db/schema';
+import { applications, blogPosts, companies, jobs } from '../db/schema';
 import { requireAdmin } from '../middleware/auth';
 
 export const adminRouter = Router();
@@ -20,6 +20,30 @@ adminRouter.get('/jobs', async (_req, res) => {
     .limit(200);
 
   res.json({ data: rows.map((r) => ({ ...r.job, company: r.company })) });
+});
+
+adminRouter.get('/applications', async (req, res) => {
+  const jobId = typeof req.query.jobId === 'string' ? req.query.jobId : undefined;
+  const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+  const conditions = [] as any[];
+  if (jobId) conditions.push(eq(applications.jobId, jobId));
+  if (status) conditions.push(eq(applications.status, status));
+  const where = conditions.length ? and(...conditions) : undefined;
+
+  const rows = await db
+    .select({
+      application: applications,
+      job: { id: jobs.id, title: jobs.title, slug: jobs.slug },
+      company: { id: companies.id, name: companies.name },
+    })
+    .from(applications)
+    .innerJoin(jobs, eq(applications.jobId, jobs.id))
+    .innerJoin(companies, eq(jobs.companyId, companies.id))
+    .where(where)
+    .orderBy(desc(applications.createdAt))
+    .limit(300);
+
+  res.json({ data: rows.map((r) => ({ ...r.application, job: r.job, company: r.company })) });
 });
 
 adminRouter.get('/blog', async (_req, res) => {
