@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchBlogPost } from '@/lib/api';
 import { formatDate } from '@/lib/format';
+import { Markdown } from '@/components/Markdown';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -9,27 +10,6 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const post = await fetchBlogPost(slug);
   return { title: post ? post.title : 'Post not found' };
-}
-
-function renderMarkdown(md: string) {
-  const lines = md.replace(/\r\n/g, '\n').split('\n');
-  const blocks: React.ReactNode[] = [];
-  let list: string[] = [];
-  let para: string[] = [];
-  let key = 0;
-  const flushPara = () => { if (para.length) { blocks.push(<p key={key++}>{para.join(' ')}</p>); para = []; } };
-  const flushList = () => { if (list.length) { blocks.push(<ul key={key++}>{list.map((item, i) => <li key={i}>{item}</li>)}</ul>); list = []; } };
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (!line) { flushPara(); flushList(); continue; }
-    const h = line.match(/^(#{1,3})\s+(.*)$/);
-    if (h) { flushPara(); flushList(); const text = h[2]; if (h[1].length === 1) blocks.push(<h2 key={key++}>{text}</h2>); else blocks.push(<h3 key={key++}>{text}</h3>); continue; }
-    const li = line.match(/^[-*]\s+(.*)$/);
-    if (li) { flushPara(); list.push(li[1]); continue; }
-    flushList(); para.push(line);
-  }
-  flushPara(); flushList();
-  return blocks;
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -58,7 +38,7 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
             <h1 className="post-title">{post.title}</h1>
             {post.excerpt && <p className="post-lead">{post.excerpt}</p>}
-            <div className="prose">{renderMarkdown(post.contentMd)}</div>
+            <Markdown content={post.contentMd} />
           </article>
 
           <aside className="blog-sidebar">
