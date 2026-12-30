@@ -51,6 +51,21 @@ export default function AdminJobsPage() {
     setJobs((prev) => prev.filter((j) => j.id !== id));
   }
 
+  async function setStatus(id: string, status: string) {
+    const res = await fetch(`${apiBase()}/api/jobs/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ status }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401) { clearToken(); router.push('/admin/login'); return; }
+      alert(json.error || 'Failed to update status');
+      return;
+    }
+    setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, status: json.data.status, publishedAt: json.data.publishedAt } : j)));
+  }
+
   return (
     <div className="admin-shell">
       <div className="container">
@@ -62,6 +77,7 @@ export default function AdminJobsPage() {
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link href="/admin/jobs/new" className="btn btn-primary btn-sm">New job</Link>
+              <Link href="/admin/applications" className="btn btn-ghost btn-sm">Applications</Link>
               <Link href="/admin/blog" className="btn btn-ghost btn-sm">Blog</Link>
               <button className="btn btn-ghost btn-sm" onClick={() => { clearToken(); router.push('/admin/login'); }}>Sign out</button>
             </div>
@@ -103,6 +119,8 @@ export default function AdminJobsPage() {
                       <td>
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                           <Link href={`/jobs/${job.slug}`} className="btn btn-ghost btn-sm">View</Link>
+                          {job.status !== 'published' && <button className="btn btn-ghost btn-sm" onClick={() => setStatus(job.id, 'published')}>Approve</button>}
+                          {job.status === 'published' && <button className="btn btn-ghost btn-sm" onClick={() => setStatus(job.id, 'draft')}>Unpublish</button>}
                           <button className="btn btn-ghost btn-sm" onClick={() => deleteJob(job.id)} style={{ color: '#b33a3a' }}>Delete</button>
                         </div>
                       </td>
