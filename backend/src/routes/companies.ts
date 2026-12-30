@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { desc, eq, ilike } from 'drizzle-orm';
+import { desc, eq, ilike, sql, and } from 'drizzle-orm';
 import { db } from '../db';
-import { companies } from '../db/schema';
+import { companies, jobs } from '../db/schema';
 import { requireAdmin } from '../middleware/auth';
 import { slugify } from '../utils/slug';
 
@@ -16,9 +16,26 @@ companiesRouter.get('/', async (req, res) => {
 });
 
 companiesRouter.get('/:slug', async (req, res) => {
-  const [row] = await db.select().from(companies).where(eq(companies.slug, req.params.slug)).limit(1);
+  const slug = String(req.params.slug);
+  const [row] = await db.select().from(companies).where(eq(companies.slug, slug)).limit(1);
   if (!row) return res.status(404).json({ error: 'Company not found' });
   res.json({ data: row });
+});
+
+companiesRouter.get('/:slug/jobs', async (req, res) => {
+  const slug = String(req.params.slug);
+  const [company] = await db.select().from(companies).where(eq(companies.slug, slug)).limit(1);
+  if (!company) return res.status(404).json({ error: 'Company not found' });
+
+  const rows = await db
+    .select({ job: jobs, company: { id: companies.id, name: companies.name, slug: companies.slug, logoUrl: companies.logoUrl, websiteUrl: companies.websiteUrl, isVerified: companies.isVerified } })
+    .from(jobs)
+    .innerJoin(companies, eq(jobs.companyId, companies.id))
+    .where(and(eq(jobs.companyId, company.id), eq(jobs.status, 'published')))
+    .orderBy(desc(jobs.publishedAt))
+    .limit(100);
+
+  res.json({ data: { company, jobs: rows.map((r) => ({ ...r.job, company: r.company })) } });
 });
 
 const companySchema = z.object({
