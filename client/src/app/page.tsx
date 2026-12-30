@@ -80,8 +80,8 @@ export default async function HomePage() {
               <span>Popular:</span>
               <Link href="/jobs?q=Node.js">Node.js</Link>
               <Link href="/jobs?q=AWS">AWS</Link>
-              <Link href="/jobs?roleCategory=fde">FDE</Link>
-              <Link href="/jobs?roleCategory=solutions_arch">Solutions Architect</Link>
+              <Link href="/categories/fde">FDE</Link>
+              <Link href="/categories/solutions_arch">Solutions Architect</Link>
             </div>
           </div>
 
@@ -114,7 +114,7 @@ export default async function HomePage() {
                 <h3>No jobs published yet</h3>
                 <p>Once jobs are published, they’ll appear here. Use the admin panel to add your first posting.</p>
                 <div style={{ marginTop: 18 }}>
-                  <Link href="/admin/jobs/new" className="btn btn-primary btn-sm">Post a job</Link>
+                  <Link href="/post-job" className="btn btn-primary btn-sm">Post a job</Link>
                 </div>
               </div>
             )}
@@ -129,7 +129,7 @@ export default async function HomePage() {
           </div>
           <div>
             <div className="section-kicker">Why Jobtex</div>
-            <h2>Get the job that's right for you</h2>
+            <h2>Get the job that&apos;s right for you</h2>
             <p>
               A focused job board built for the roles that matter: Node.js backends, AWS cloud, forward deployed engineering,
               and solutions architecture. Less noise, better matches.
@@ -156,7 +156,7 @@ export default async function HomePage() {
           </div>
           <div className="cat-grid">
             {categories.map((c) => (
-              <Link key={c.key} href={`/jobs?roleCategory=${encodeURIComponent(c.key)}`} className="cat-card">
+              <Link key={c.key} href={`/categories/${encodeURIComponent(c.key)}`} className="cat-card">
                 <div className="cat-icon">{c.icon}</div>
                 <h3>{c.name}</h3>
                 <p>{c.desc}</p>
@@ -198,7 +198,7 @@ export default async function HomePage() {
           <p className="section-sub" style={{ margin: '0 auto 28px' }}>
             Post your role and reach engineers who specialize in Node.js, AWS, and modern cloud-native systems.
           </p>
-          <Link href="/admin/jobs/new" className="btn btn-primary">Post a Job</Link>
+          <Link href="/post-job" className="btn btn-primary">Post a Job</Link>
         </div>
       </section>
     </>
