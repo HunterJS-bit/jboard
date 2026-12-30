@@ -36,7 +36,7 @@ export function JobCard({ job }: { job: Job }) {
         <div className="job-meta">
           <span>📍 {job.location || labelize(job.timezoneRegion)}</span>
           <span>🕒 {formatDate(job.publishedAt || job.createdAt)}</span>
-          <span>🏢 {job.company.name}</span>
+          <span>🏢 <Link href={`/companies/${job.company.slug}`} style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>{job.company.name}</Link></span>
         </div>
 
         <div className="job-tags">
