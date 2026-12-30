@@ -120,6 +120,15 @@ jobsRouter.get('/', async (req, res) => {
   });
 });
 
+jobsRouter.get('/meta/categories', async (_req, res) => {
+  const rows = await db
+    .select({ roleCategory: jobs.roleCategory, count: sql<number>`cast(count(*) as int)` })
+    .from(jobs)
+    .where(eq(jobs.status, 'published'))
+    .groupBy(jobs.roleCategory);
+  res.json({ data: rows });
+});
+
 jobsRouter.get('/:slug', async (req, res) => {
   const { slug } = req.params;
   const [row] = await db
@@ -134,6 +143,81 @@ jobsRouter.get('/:slug', async (req, res) => {
 
   if (!row) return res.status(404).json({ error: 'Job not found' });
   return res.json({ data: { ...row.job, company: row.company } });
+});
+
+const publicSubmitSchema = z.object({
+  company: z.object({
+    name: z.string().min(2).max(150),
+    websiteUrl: z.string().url().optional().nullable().or(z.literal('')),
+    contactEmail: z.string().email(),
+    logoUrl: z.string().url().optional().nullable().or(z.literal('')),
+  }),
+  job: z.object({
+    title: z.string().min(3).max(150),
+    roleCategory: z.string().min(1).max(50),
+    contractType: z.string().min(1).max(30),
+    seniority: z.string().min(1).max(30),
+    timezoneRegion: z.string().min(1).max(50),
+    travelRequired: z.string().max(50).default('none'),
+    location: z.string().max(150).optional().nullable(),
+    country: z.string().max(100).optional().nullable(),
+    salaryMin: z.number().int().nonnegative().optional().nullable(),
+    salaryMax: z.number().int().nonnegative().optional().nullable(),
+    rateUnit: z.enum(['year', 'hour', 'day']).default('year'),
+    currency: z.string().length(3).default('USD'),
+    awsServices: z.array(z.string()).default([]),
+    techStack: z.array(z.string()).default([]),
+    descriptionMd: z.string().min(10),
+    applyUrl: z.string().url().optional().nullable().or(z.literal('')),
+    applyEmail: z.string().email().optional().nullable().or(z.literal('')),
+  }),
+});
+
+// Public: employer submits a job for moderation (created as pending)
+jobsRouter.post('/submit', async (req, res) => {
+  const parsed = publicSubmitSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid payload', details: parsed.error.flatten() });
+  const { company: companyInput, job: jobInput } = parsed.data;
+
+  const companySlug = slugify(companyInput.name);
+  const [existingCompany] = await db.select().from(companies).where(eq(companies.slug, companySlug)).limit(1);
+  const company = existingCompany || (await db.insert(companies).values({
+    name: companyInput.name,
+    slug: companySlug,
+    websiteUrl: companyInput.websiteUrl || null,
+    contactEmail: companyInput.contactEmail,
+    logoUrl: companyInput.logoUrl || null,
+    isVerified: false,
+  }).returning())[0];
+
+  const slug = makeJobSlug(jobInput.title, company.name);
+  const [created] = await db.insert(jobs).values({
+    companyId: company.id,
+    title: jobInput.title,
+    slug,
+    roleCategory: jobInput.roleCategory,
+    contractType: jobInput.contractType,
+    seniority: jobInput.seniority,
+    timezoneRegion: jobInput.timezoneRegion,
+    travelRequired: jobInput.travelRequired || 'none',
+    location: jobInput.location || null,
+    country: jobInput.country || null,
+    salaryMin: jobInput.salaryMin ?? null,
+    salaryMax: jobInput.salaryMax ?? null,
+    rateUnit: jobInput.rateUnit,
+    currency: jobInput.currency.toUpperCase(),
+    awsServices: jobInput.awsServices,
+    techStack: jobInput.techStack,
+    descriptionMd: jobInput.descriptionMd,
+    applyUrl: jobInput.applyUrl || null,
+    applyEmail: jobInput.applyEmail || null,
+    status: 'pending',
+    tier: 'standard',
+    isCurated: false,
+    publishedAt: null,
+  }).returning();
+
+  return res.status(201).json({ data: { id: created.id, slug: created.slug, status: created.status } });
 });
 
 const jobInputSchema = z.object({
@@ -156,7 +240,7 @@ const jobInputSchema = z.object({
   descriptionMd: z.string().min(10),
   applyUrl: z.string().url().optional().nullable().or(z.literal('')),
   applyEmail: z.string().email().optional().nullable().or(z.literal('')),
-  status: z.enum(['draft', 'published', 'expired', 'archived']).default('draft'),
+  status: z.enum(['draft', 'pending', 'published', 'expired', 'archived']).default('draft'),
   tier: z.enum(['standard', 'featured', 'pinned']).default('standard'),
   isCurated: z.boolean().default(false),
   expiresAt: z.string().datetime().optional().nullable(),
@@ -206,6 +290,21 @@ jobsRouter.post('/', requireAdmin, async (req, res) => {
     .returning();
 
   return res.status(201).json({ data: created });
+});
+
+const statusOnlySchema = z.object({
+  status: z.enum(['draft', 'pending', 'published', 'expired', 'archived']),
+});
+
+jobsRouter.patch('/:id/status', requireAdmin, async (req, res) => {
+  const id = String(req.params.id);
+  const parsed = statusOnlySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid payload', details: parsed.error.flatten() });
+  const [existing] = await db.select().from(jobs).where(eq(jobs.id, id)).limit(1);
+  if (!existing) return res.status(404).json({ error: 'Job not found' });
+  const publishedAt = parsed.data.status === 'published' && !existing.publishedAt ? new Date() : existing.publishedAt;
+  const [updated] = await db.update(jobs).set({ status: parsed.data.status, publishedAt }).where(eq(jobs.id, id)).returning();
+  return res.json({ data: updated });
 });
 
 jobsRouter.put('/:id', requireAdmin, async (req, res) => {
