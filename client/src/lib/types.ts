@@ -30,7 +30,7 @@ export type Job = {
   descriptionMd: string;
   applyUrl?: string | null;
   applyEmail?: string | null;
-  status: 'draft' | 'published' | 'expired' | 'archived';
+  status: 'draft' | 'pending' | 'published' | 'expired' | 'archived';
   tier: 'standard' | 'featured' | 'pinned';
   isCurated: boolean;
   publishedAt?: string | null;
@@ -64,5 +64,30 @@ export type BlogPost = {
 export type BlogResponse = {
   data: BlogPost[];
   meta: { page: number; limit: number; total: number; totalPages: number };
+};
+
+export type Application = {
+  id: string;
+  jobId: string;
+  name: string;
+  email: string;
+  resumeUrl?: string | null;
+  coverNote?: string | null;
+  status: 'new' | 'reviewed' | 'shortlisted' | 'rejected';
+  createdAt: string;
+  job?: { id: string; title: string; slug: string };
+  company?: { id: string; name: string };
+};
+
+export type CompanyJobsResponse = {
+  data: {
+    company: Company;
+    jobs: Job[];
+  };
+};
+
+export type CategoryCount = {
+  roleCategory: string;
+  count: number;
 };
 

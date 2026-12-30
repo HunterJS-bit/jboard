@@ -1,4 +1,4 @@
-import { Job } from './types';
+import type { Job } from './types';
 
 export function formatSalary(job: Pick<Job, 'salaryMin' | 'salaryMax' | 'currency' | 'rateUnit'>): string {
   const { salaryMin, salaryMax, currency, rateUnit } = job;
